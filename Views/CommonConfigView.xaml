@@ -1,0 +1,116 @@
+<UserControl x:Class="JZNB.AOI.InitDB.Views.CommonConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Padding="10,4" Content="检查 / 创建目录" Command="{Binding CreateMissingDirectoriesCommand}"/>
+                        <TextBlock Text="机台基本信息与数据路径" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="机台名称：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Workspace.CommonConfig.DeviceName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="客户标识：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="0" Grid.Column="4" Text="{Binding Workspace.CommonConfig.Customer, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="6" Text="Map 格式：" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox Grid.Row="0" Grid.Column="7" Style="{StaticResource InputComboBox}" MinHeight="32"
+                                  ItemsSource="{Binding MapFormats}" SelectedItem="{Binding Workspace.CommonConfig.MapFormat}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="配方根目录：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Workspace.CommonConfig.RecipeRootPath, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="产品数据目录：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="2" Grid.Column="4" Text="{Binding Workspace.CommonConfig.ProdDataPath, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="6" Text="测试数据目录：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="2" Grid.Column="7" Text="{Binding Workspace.CommonConfig.TestDataPath, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+                    </Grid>
+
+                    <UniformGrid Columns="4" Margin="0,12,0,0">
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="英文界面 (English)" IsChecked="{Binding Workspace.CommonConfig.English}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="仿真模式 (Simulation)" IsChecked="{Binding Workspace.CommonConfig.Simulation}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="自动更新 Lot 号" IsChecked="{Binding Workspace.CommonConfig.EnableAutoUpdateLotNo}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <TextBlock Text="运动控制与搬运开关" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,8"/>
+                    <UniformGrid Columns="4">
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="启用 EFEM 搬运" IsChecked="{Binding Workspace.CommonConfig.EFEMEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="启用 CarrierID 读取" IsChecked="{Binding Workspace.CommonConfig.CarrierIDEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="启用 ACS 运动控制卡" IsChecked="{Binding Workspace.CommonConfig.ACSEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="上电自动回零 (Home)" IsChecked="{Binding Workspace.CommonConfig.EnableMotionHome}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="启用 TTV 模块" IsChecked="{Binding Workspace.CommonConfig.TTVEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="检查 EFEM IO" IsChecked="{Binding Workspace.CommonConfig.CheckEFEMIOEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="检查设备安全 IO" IsChecked="{Binding Workspace.CommonConfig.CheckDeviceIOEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="吸盘真空检查" IsChecked="{Binding Workspace.CommonConfig.EnableRecChuckCheck}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <TextBlock Text="相机启用开关" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,8"/>
+                    <UniformGrid Columns="4">
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="红光采集卡相机" IsChecked="{Binding Workspace.CommonConfig.RedCameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="白光采集卡相机" IsChecked="{Binding Workspace.CommonConfig.WhiteCameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="大恒相机 1 (Daheng1)" IsChecked="{Binding Workspace.CommonConfig.DahengCameraEnable1}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="大恒相机 2 (Daheng2)" IsChecked="{Binding Workspace.CommonConfig.DahengCameraEnable2}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="图谱相机 (ToupCam)" IsChecked="{Binding Workspace.CommonConfig.ToupCamCameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="海康相机 1 (HK1)" IsChecked="{Binding Workspace.CommonConfig.HK1CameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="海康相机 2 (HK2)" IsChecked="{Binding Workspace.CommonConfig.HK2CameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="海康相机 3 (HK3)" IsChecked="{Binding Workspace.CommonConfig.HK3CameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Glue 正面非HK相机" IsChecked="{Binding Workspace.CommonConfig.GlueWidthCameraEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Glue 侧面非HK相机" IsChecked="{Binding Workspace.CommonConfig.GlueHeightCameraEnable}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="光源、转塔、传感器与干涉仪开关" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,8"/>
+                    <UniformGrid Columns="4">
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="红光光源" IsChecked="{Binding Workspace.CommonConfig.RedLightEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="红光光源 1" IsChecked="{Binding Workspace.CommonConfig.RedLightEnable1}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="白光光源" IsChecked="{Binding Workspace.CommonConfig.WhiteLightEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="OPT 光源" IsChecked="{Binding Workspace.CommonConfig.OPTLightEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="DBS 光源" IsChecked="{Binding Workspace.CommonConfig.DBSLightEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="红光转塔" IsChecked="{Binding Workspace.CommonConfig.RedSwitcherEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="白光转塔" IsChecked="{Binding Workspace.CommonConfig.WhiteSwitcherEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="MIC 测厚传感器" IsChecked="{Binding Workspace.CommonConfig.MICSensorEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="CHR 测厚传感器" IsChecked="{Binding Workspace.CommonConfig.CHRSensorEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="STIL 测高传感器" IsChecked="{Binding Workspace.CommonConfig.STILSensorEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="WLI 白光测厚" IsChecked="{Binding Workspace.CommonConfig.WLISensorEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="RLI 红光测厚" IsChecked="{Binding Workspace.CommonConfig.RLISensorEnable}"/>
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="干涉仪模块" IsChecked="{Binding Workspace.CommonConfig.EnableInterferometer}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,171 @@
+<UserControl x:Class="JZNB.AOI.InitDB.Views.DeviceCommView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource PanelCard}" Margin="0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试 EFEM" Command="{Binding TestEfemCommand}"/>
+                            <TextBlock Text="EFEM 通信 (EFEMConfigInfo)" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Border BorderBrush="#E3E8F0" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                            <DataGrid ItemsSource="{Binding EfemConfigs}" Height="78">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="IP 地址" Binding="{Binding IP, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="130"/>
+                                    <DataGridTextColumn Header="端口" Binding="{Binding Port, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="70"/>
+                                    <DataGridTextColumn Header="品牌" Binding="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" Width="75"/>
+                                    <DataGridTextColumn Header="初始化超时" Binding="{Binding InitTimeout}" ElementStyle="{StaticResource MonoCell}" Width="90"/>
+                                    <DataGridTextColumn Header="移动超时" Binding="{Binding MoveTimeout}" ElementStyle="{StaticResource MonoCell}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource PanelCard}" Margin="0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Padding="10,4" Content="检测 EAP" Command="{Binding TestEapCommand}"/>
+                            <TextBlock Text="EAP / SECS 通信 (EAPConfigInfo)" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Border BorderBrush="#E3E8F0" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                            <DataGrid ItemsSource="{Binding EapConfigs}" Height="78">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="本机 IP" Binding="{Binding LocalIP, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="145"/>
+                                    <DataGridTextColumn Header="本机端口" Binding="{Binding LocalPort, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="95"/>
+                                    <DataGridTextColumn Header="设备 ID" Binding="{Binding DeviceID, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <TextBlock Text="传感器地址与固定 IP 探测" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="135"/>
+                            <ColumnDefinition Width="210"/>
+                            <ColumnDefinition Width="105"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="MIC 传感器：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Workspace.CommonConfig.MICSensorAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,3,10,3"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="工作高度(mm)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Workspace.CommonConfig.MICSensorWorkHeight, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" FontFamily="Consolas" Margin="0,3,8,3"/>
+                        <Button Grid.Row="0" Grid.Column="4" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试 MIC" Command="{Binding TestSensorCommand}" CommandParameter="MIC"/>
+                        <TextBlock Grid.Row="0" Grid.Column="5" Text="默认 192.168.137.10" Foreground="#6B7280" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="CHR 传感器：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Workspace.CommonConfig.CHRSensorAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,3,10,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="工作高度(mm)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Workspace.CommonConfig.CHRSensorWorkHeight, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" FontFamily="Consolas" Margin="0,3,8,3"/>
+                        <Button Grid.Row="1" Grid.Column="4" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试 CHR" Command="{Binding TestSensorCommand}" CommandParameter="CHR"/>
+                        <TextBlock Grid.Row="1" Grid.Column="5" Text="默认 192.168.170.2" Foreground="#6B7280" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="WLI (IP:Port)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Workspace.CommonConfig.WLISensorAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,3,10,3"/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="工作高度(mm)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding Workspace.CommonConfig.WLISensorWorkHeight, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" FontFamily="Consolas" Margin="0,3,8,3"/>
+                        <Button Grid.Row="2" Grid.Column="4" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试 WLI" Command="{Binding TestSensorCommand}" CommandParameter="WLI"/>
+                        <TextBlock Grid.Row="2" Grid.Column="5" Text="默认 192.168.1.130:8001" Foreground="#6B7280" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="RLI (IP:Port)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Workspace.CommonConfig.RLISensorAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Margin="0,3,10,3"/>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="工作高度(mm)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding Workspace.CommonConfig.RLISensorWorkHeight, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" FontFamily="Consolas" Margin="0,3,8,3"/>
+                        <Button Grid.Row="3" Grid.Column="4" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试 RLI" Command="{Binding TestSensorCommand}" CommandParameter="RLI"/>
+                        <TextBlock Grid.Row="3" Grid.Column="5" Text="默认 192.168.1.130:8001" Foreground="#6B7280" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </Grid>
+
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Left" Text="主程序固定 IP 实测：" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                        <WrapPanel>
+                            <Button Style="{StaticResource PrimaryButton}" Padding="10,4" Content="ACS (10.0.0.100 · SDK)" Command="{Binding TestAcsCommand}"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="10,4" Content="STIL 测高 (192.168.81.150)" Command="{Binding TestSensorCommand}" CommandParameter="STIL_HEIGHT"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="10,4" Content="CHR 测厚 (192.168.170.10)" Command="{Binding TestSensorCommand}" CommandParameter="STIL_THICK"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="10,4" Content="干涉仪 Z 轴 (192.168.1.49)" Command="{Binding TestSensorCommand}" CommandParameter="INTERFERO_Z"/>
+                        </WrapPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试选中光源" Command="{Binding TestSelectedLightCommand}"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="光源控制器配置 (LightInfo)" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827"/>
+                            <TextBlock Text="  TCP 填 IP+端口（OPT 填 SN），串口填 COM 号" Foreground="#6B7280" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border BorderBrush="#E3E8F0" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                        <DataGrid ItemsSource="{Binding LightInfos}" SelectedItem="{Binding SelectedLight}" Height="150">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding LightID}" IsReadOnly="True" ElementStyle="{StaticResource MonoCell}" Width="45"/>
+                                <DataGridCheckBoxColumn Header="启用" Binding="{Binding Enable, UpdateSourceTrigger=PropertyChanged}" Width="48"/>
+                                <DataGridComboBoxColumn Header="绑定相机" SelectedItemBinding="{Binding CameraType, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={StaticResource CameraTypeValues}}" Width="140"/>
+                                <DataGridComboBoxColumn Header="光源品牌" SelectedItemBinding="{Binding LightBrand, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={StaticResource LightBrandValues}}" Width="105"/>
+                                <DataGridComboBoxColumn Header="通信方式" SelectedItemBinding="{Binding Communicate, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={StaticResource ProtocolValues}}" Width="95"/>
+                                <DataGridTextColumn Header="TCP IP / OPT SN" Binding="{Binding TcpIpAddress, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="140"/>
+                                <DataGridTextColumn Header="暗场 IP" Binding="{Binding DarkFieldTcpIpAddress, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="120"/>
+                                <DataGridTextColumn Header="TCP 端口" Binding="{Binding TcpPort, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="75"/>
+                                <DataGridTextColumn Header="COM" Binding="{Binding SerialPort, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="60"/>
+                                <DataGridTextColumn Header="通道" Binding="{Binding ChannelNum, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="55"/>
+                                <DataGridTextColumn Header="从站" Binding="{Binding SlaveId, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="55"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}" Margin="0">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Padding="10,4" Content="测试选中转塔" Command="{Binding TestSelectedTurretCommand}"/>
+                        <TextBlock Text="转塔配置 (TurretConfig)" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Border BorderBrush="#E3E8F0" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                        <DataGrid ItemsSource="{Binding TurretConfigs}" SelectedItem="{Binding SelectedTurret}" Height="120">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding TurretId}" IsReadOnly="True" ElementStyle="{StaticResource MonoCell}" Width="45"/>
+                                <DataGridCheckBoxColumn Header="启用" Binding="{Binding Enable, UpdateSourceTrigger=PropertyChanged}" Width="48"/>
+                                <DataGridTextColumn Header="名称" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                                <DataGridComboBoxColumn Header="绑定相机" SelectedItemBinding="{Binding CameraType, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={StaticResource CameraTypeValues}}" Width="140"/>
+                                <DataGridComboBoxColumn Header="品牌" SelectedItemBinding="{Binding TurretBrand, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={StaticResource TurretBrandValues}}" Width="95"/>
+                                <DataGridComboBoxColumn Header="通信方式" SelectedItemBinding="{Binding Protocol, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={StaticResource ProtocolValues}}" Width="95"/>
+                                <DataGridTextColumn Header="COM" Binding="{Binding SerialPort, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="65"/>
+                                <DataGridTextColumn Header="波特率" Binding="{Binding SerialPortBaudRate, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="75"/>
+                                <DataGridTextColumn Header="TCP IP" Binding="{Binding TcpIpAddress, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="125"/>
+                                <DataGridTextColumn Header="端口" Binding="{Binding TcpPort, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="70"/>
+                                <DataGridTextColumn Header="孔位" Binding="{Binding LensCount, UpdateSourceTrigger=PropertyChanged}" ElementStyle="{StaticResource MonoCell}" Width="55"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

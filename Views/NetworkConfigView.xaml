@@ -1,0 +1,350 @@
+<UserControl x:Class="JZNB.AOI.InitDB.Views.NetworkConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="clr-namespace:JZNB.AOI.InitDB.Models"
+             mc:Ignorable="d">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Workspace.NicLastRefreshText}" Foreground="#059669" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="10,4" Content="刷新" Command="{Binding RefreshLocalEnvCommand}"/>
+                            <Button Style="{StaticResource DangerButton}" Padding="10,4" Content="删除选中 IP" Command="{Binding RemoveSelectedIpCommand}"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="10,4" Content="管理员重启" Command="{Binding RestartAsAdminCommand}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="工控机网口与 IPv4 地址列表" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" VerticalAlignment="Center"/>
+                            <CheckBox Content="仅显示有线网口"
+                                      IsChecked="{Binding ShowOnlyWiredAdapters}"
+                                      Margin="14,0,0,0"
+                                      VerticalAlignment="Center"
+                                      FontSize="12"
+                                      Foreground="#374151"
+                                      Cursor="Hand"
+                                      ToolTip="默认仅显示物理以太网口（隐藏 WLAN、蓝牙、虚拟网卡），取消勾选可查看全部网卡"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- 实时拔插网线提醒横幅 -->
+                    <Border Visibility="{Binding HasLinkChangeBanner, Converter={StaticResource BoolToVis}}"
+                            CornerRadius="5"
+                            BorderThickness="1"
+                            Padding="10,6"
+                            Margin="0,0,0,8">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#ECFDF5"/>
+                                <Setter Property="BorderBrush" Value="#86EFAC"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding LinkChangeBannerKind}" Value="{x:Static models:NicLinkChangeKind.Disconnected}">
+                                        <Setter Property="Background" Value="#FFF7ED"/>
+                                        <Setter Property="BorderBrush" Value="#FDBA74"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Style="{StaticResource BaseButton}"
+                                    Padding="8,2"
+                                    FontSize="11.5"
+                                    Content="清除标记"
+                                    Command="{Binding ClearLinkChangeBannerCommand}"/>
+                            <TextBlock Text="{Binding LinkChangeBannerText}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#15803D"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LinkChangeBannerKind}" Value="{x:Static models:NicLinkChangeKind.Disconnected}">
+                                                <Setter Property="Foreground" Value="#C2410C"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+                    </Border>
+
+                    <Border BorderBrush="#E3E8F0" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                        <DataGrid x:Name="AdapterGrid"
+                                  ItemsSource="{Binding DisplayAdapters}"
+                                  SelectedItem="{Binding SelectedAdapter}"
+                                  SelectionChanged="AdapterGrid_SelectionChanged"
+                                  Height="210">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LinkChangeKind}" Value="{x:Static models:NicLinkChangeKind.Connected}">
+                                            <Setter Property="Background" Value="#F0FDF4"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding LinkChangeKind}" Value="{x:Static models:NicLinkChangeKind.Disconnected}">
+                                            <Setter Property="Background" Value="#FFF7ED"/>
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#F2F6FC"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#DBEAFE"/>
+                                        </Trigger>
+                                        <!-- 拔插变化实时高亮闪烁（优先级高于选中态，持续约 10 秒后平滑恢复） -->
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsBlinking}" Value="True"/>
+                                                <Condition Binding="{Binding LinkChangeKind}" Value="{x:Static models:NicLinkChangeKind.Connected}"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <MultiDataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="BlinkConnectedSb">
+                                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Background" Duration="0:0:0.55">
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.00">
+                                                                <DiscreteObjectKeyFrame.Value>
+                                                                    <SolidColorBrush Color="#DCFCE7"/>
+                                                                </DiscreteObjectKeyFrame.Value>
+                                                            </DiscreteObjectKeyFrame>
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18">
+                                                                <DiscreteObjectKeyFrame.Value>
+                                                                    <SolidColorBrush Color="#BBF7D0"/>
+                                                                </DiscreteObjectKeyFrame.Value>
+                                                            </DiscreteObjectKeyFrame>
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.36">
+                                                                <DiscreteObjectKeyFrame.Value>
+                                                                    <SolidColorBrush Color="#86EFAC"/>
+                                                                </DiscreteObjectKeyFrame.Value>
+                                                            </DiscreteObjectKeyFrame>
+                                                        </ObjectAnimationUsingKeyFrames>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.EnterActions>
+                                            <MultiDataTrigger.ExitActions>
+                                                <RemoveStoryboard BeginStoryboardName="BlinkConnectedSb"/>
+                                            </MultiDataTrigger.ExitActions>
+                                        </MultiDataTrigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsBlinking}" Value="True"/>
+                                                <Condition Binding="{Binding LinkChangeKind}" Value="{x:Static models:NicLinkChangeKind.Disconnected}"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <MultiDataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="BlinkDisconnectedSb">
+                                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Background" Duration="0:0:0.55">
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.00">
+                                                                <DiscreteObjectKeyFrame.Value>
+                                                                    <SolidColorBrush Color="#FFEDD5"/>
+                                                                </DiscreteObjectKeyFrame.Value>
+                                                            </DiscreteObjectKeyFrame>
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.18">
+                                                                <DiscreteObjectKeyFrame.Value>
+                                                                    <SolidColorBrush Color="#FED7AA"/>
+                                                                </DiscreteObjectKeyFrame.Value>
+                                                            </DiscreteObjectKeyFrame>
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.36">
+                                                                <DiscreteObjectKeyFrame.Value>
+                                                                    <SolidColorBrush Color="#FDBA74"/>
+                                                                </DiscreteObjectKeyFrame.Value>
+                                                            </DiscreteObjectKeyFrame>
+                                                        </ObjectAnimationUsingKeyFrames>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.EnterActions>
+                                            <MultiDataTrigger.ExitActions>
+                                                <RemoveStoryboard BeginStoryboardName="BlinkDisconnectedSb"/>
+                                            </MultiDataTrigger.ExitActions>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="拔插动态" IsReadOnly="True" Width="132">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Visibility="{Binding HasActivityBadge, Converter={StaticResource BoolToVis}}"
+                                                    CornerRadius="10"
+                                                    BorderThickness="1"
+                                                    Padding="7,1"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#DCFCE7"/>
+                                                        <Setter Property="BorderBrush" Value="#86EFAC"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding LinkChangeKind}" Value="{x:Static models:NicLinkChangeKind.Disconnected}">
+                                                                <Setter Property="Background" Value="#FFEDD5"/>
+                                                                <Setter Property="BorderBrush" Value="#FDBA74"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsBlinking}" Value="True">
+                                                                <DataTrigger.EnterActions>
+                                                                    <BeginStoryboard x:Name="BadgePulseSb">
+                                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                                             From="1.0" To="0.45" Duration="0:0:0.45"/>
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </DataTrigger.EnterActions>
+                                                                <DataTrigger.ExitActions>
+                                                                    <RemoveStoryboard BeginStoryboardName="BadgePulseSb"/>
+                                                                </DataTrigger.ExitActions>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding ActivityBadgeText}" FontSize="11" FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#15803D"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding LinkChangeKind}" Value="{x:Static models:NicLinkChangeKind.Disconnected}">
+                                                                    <Setter Property="Foreground" Value="#C2410C"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="网卡名称" Binding="{Binding Name}" IsReadOnly="True" Width="135"/>
+                                <DataGridTemplateColumn Header="状态" IsReadOnly="True" Width="78">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse Width="7" Height="7" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="#9CA3AF"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsUp}" Value="True">
+                                                                    <Setter Property="Fill" Value="#10B981"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding StatusDisplay}" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#6B7280"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsUp}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#059669"/>
+                                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="模式" Binding="{Binding DhcpText}" IsReadOnly="True" Width="88"/>
+                                <DataGridTextColumn Header="IPv4 地址" Binding="{Binding IpAddress}" IsReadOnly="True" ElementStyle="{StaticResource MonoCell}" Width="125"/>
+                                <DataGridTextColumn Header="子网掩码" Binding="{Binding SubnetMask}" IsReadOnly="True" ElementStyle="{StaticResource MonoCell}" Width="118"/>
+                                <DataGridTextColumn Header="默认网关" Binding="{Binding Gateway}" IsReadOnly="True" ElementStyle="{StaticResource MonoCell}" Width="110"/>
+                                <DataGridTextColumn Header="硬件描述" Binding="{Binding Description}" IsReadOnly="True" ElementStyle="{StaticResource EllipsisCell}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="配置静态 IP 与网卡重命名" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,8"/>
+
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock DockPanel.Dock="Left" Text="常用设备预设：" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                        <WrapPanel>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="ACS (10.0.0.10)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="ACS"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="EFEM (192.168.0.10)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="EFEM"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="STIL (192.168.81.10)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="STIL"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="MIC (192.168.137.20)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="MIC"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="CHR (192.168.170.10)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="CHR"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="WLI/干涉仪 (192.168.1.50)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="WLI"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="红光光源 (192.168.0.8)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="RED_LIGHT"/>
+                            <Button Style="{StaticResource BaseButton}" Padding="9,4" Margin="3,2" Content="白光光源 (192.168.0.3)" Command="{Binding ApplyNicPresetCommand}" CommandParameter="WHITE_LIGHT"/>
+                        </WrapPanel>
+                    </DockPanel>
+
+                    <Border Visibility="{Binding HasActivePreset, Converter={StaticResource BoolToVis}}"
+                            Background="#EFF6FF"
+                            BorderBrush="#BFDBFE"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10,5"
+                            Margin="0,0,0,10">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Style="{StaticResource BaseButton}"
+                                    Padding="8,2"
+                                    FontSize="11.5"
+                                    Content="取消预设"
+                                    Command="{Binding ClearActivePresetCommand}"/>
+                            <TextBlock Text="{Binding ActivePresetLabel}"
+                                       Foreground="#1D4ED8"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- 第一行：目标网卡 + 网卡新名称 -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="85"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="当前网卡：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="1" Text="{Binding EditNicName, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True"/>
+
+                        <TextBlock Grid.Column="3" Text="网卡新名称：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="4"
+                                 Text="{Binding EditNewNicName, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="点击常用设备预设时会自动填入对应设备名，也可手动修改；点击“设为静态 IP”时若与原名不同将自动同步重命名 Windows 网卡"/>
+                    </Grid>
+
+                    <!-- 第二行：IPv4 / 子网掩码 / 网关 -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="75"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="85"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="IPv4 地址：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="1" Text="{Binding EditNicIp, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+
+                        <TextBlock Grid.Column="3" Text="子网掩码：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="4" Text="{Binding EditNicMask, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+
+                        <TextBlock Grid.Column="6" Text="网关(可选)：" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="7" Text="{Binding EditNicGateway, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Padding="14,6" Content="{Binding ApplyStaticButtonText}" Command="{Binding SetStaticIpCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource BaseButton}" Padding="12,6" Content="仅重命名网卡" Command="{Binding RenameAdapterCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource BaseButton}" Padding="12,6" Content="恢复自动获取 (DHCP)" Command="{Binding SetDhcpCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

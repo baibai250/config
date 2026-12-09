@@ -1,0 +1,33 @@
+﻿<Application x:Class="JZNB.AOI.InitDB.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:JZNB.AOI.InitDB.ViewModels"
+             xmlns:views="clr-namespace:JZNB.AOI.InitDB.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ViewModel -> View 自动映射（标准 WPF MVVM DataTemplate） -->
+            <DataTemplate DataType="{x:Type vm:DatabaseInitViewModel}">
+                <views:DatabaseInitView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CommonConfigViewModel}">
+                <views:CommonConfigView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DeviceCommViewModel}">
+                <views:DeviceCommView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CameraConfigViewModel}">
+                <views:CameraConfigView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NetworkConfigViewModel}">
+                <views:NetworkConfigView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DiagnosticsViewModel}">
+                <views:DiagnosticsView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

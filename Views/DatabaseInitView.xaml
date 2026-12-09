@@ -1,0 +1,75 @@
+<UserControl x:Class="JZNB.AOI.InitDB.Views.DatabaseInitView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource PanelCard}">
+            <StackPanel>
+                <TextBlock Text="MySQL 连接参数与安全初始化" FontSize="13.5" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,10"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="90"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="服务器 IP：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DbSettings.Host, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="3" Text="端口：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="0" Grid.Column="4" Text="{Binding DbSettings.Port, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="6" Text="用户名：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="0" Grid.Column="7" Text="{Binding DbSettings.UserId, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="9" Text="密码：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="0" Grid.Column="10" Text="{Binding DbSettings.Password, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Base 库名：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding DbSettings.BaseDatabase, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="3" Text="Job 库名：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="4" Text="{Binding DbSettings.JobDatabase, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="9" Text="Log 库名：" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="10" Text="{Binding DbSettings.LogDatabase, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+
+                <DockPanel Margin="0,12,0,0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButton}" Padding="12,5" Content="测试 MySQL 连接" Command="{Binding TestDbConnectionCommand}" Margin="0,0,6,0"/>
+                        <Button Style="{StaticResource BaseButton}" Padding="12,5" Content="安全初始化数据库（推荐 · 不删旧数据）" Command="{Binding SafeInitDatabaseCommand}"/>
+                        <Button Style="{StaticResource BaseButton}" Padding="12,5" Content="重新读取数据库" Command="{Binding LoadFromDatabaseCommand}"/>
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Background="White" BorderBrush="#DDE3EC" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding TableInitResults}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="数据库" Binding="{Binding Database}" Width="145"/>
+                    <DataGridTextColumn Header="数据表" Binding="{Binding TableName}" Width="240"/>
+                    <DataGridTextColumn Header="执行动作" Binding="{Binding Action}" Width="220"/>
+                    <DataGridCheckBoxColumn Header="成功" Binding="{Binding Success}" IsReadOnly="True" Width="60"/>
+                    <DataGridTextColumn Header="详情" Binding="{Binding Message}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>
